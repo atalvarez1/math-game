@@ -1,0 +1,477 @@
+COMPONENT HIERARCHY MAP
+========================
+
+This shows how React components are nested and connected.
+
+
+VISUAL COMPONENT TREE
+======================
+
+index.html
+  └─ main.jsx
+      └─ App.jsx (Main Controller)
+          │
+          ├─ StartScreen
+          │   └─ "Play" button
+          │   └─ "Grown-ups" button
+          │
+          ├─ GameBoard
+          │   ├─ Instruction area
+          │   │   ├─ Title ("Put 2 in each bowl!")
+          │   │   ├─ Visual dots (●●)
+          │   │   └─ Repeat button (🔊)
+          │   │
+          │   ├─ Feedback message area
+          │   │   └─ (Shows when incorrect)
+          │   │
+          │   ├─ Bowls area
+          │   │   ├─ Bowl (1)
+          │   │   │   ├─ Bowl emoji (🍽️)
+          │   │   │   ├─ Item (in bowl 1)
+          │   │   │   ├─ Item (in bowl 1)
+          │   │   │   └─ Count badge
+          │   │   │
+          │   │   ├─ Bowl (2)
+          │   │   │   └─ (same structure)
+          │   │   │
+          │   │   └─ Bowl (N)
+          │   │       └─ (same structure)
+          │   │
+          │   ├─ Item tray
+          │   │   ├─ Item (in tray)
+          │   │   ├─ Item (in tray)
+          │   │   └─ Item (in tray)
+          │   │
+          │   └─ Level indicator
+          │
+          ├─ SuccessScreen
+          │   ├─ Confetti animation
+          │   ├─ Celebration emoji (🎉)
+          │   ├─ Success message
+          │   └─ "Play Again" button (if last level)
+          │
+          ├─ GrownupsGate (modal)
+          │   ├─ Hold button (3-second)
+          │   └─ Cancel button
+          │
+          └─ Settings (modal)
+              ├─ Sound toggle
+              ├─ Difficulty sliders
+              ├─ Reset button
+              ├─ Save button
+              └─ Cancel button
+
+
+DATA FLOW DIAGRAM
+==================
+
+useGameState Hook (Central Brain)
+  │
+  ├── Provides State ──────────┐
+  │   ├─ currentLevel          │
+  │   ├─ items[]               │
+  │   ├─ bowls[]               │
+  │   ├─ heldItem              │
+  │   ├─ validationResult      │
+  │   └─ isLevelComplete       │
+  │                             │
+  ├── Provides Actions ────────┤
+  │   ├─ pickUpItem()          │
+  │   ├─ placeItemInBowl()     │
+  │   ├─ removeItemFromBowl()  │
+  │   ├─ checkAnswer()         │
+  │   └─ goToNextLevel()       │
+  │                             │
+  └─────────────────────────────┘
+                                │
+                                ↓
+                            GameBoard
+                                │
+              ┌─────────────────┼─────────────────┐
+              ↓                 ↓                 ↓
+            Bowl              Item              Item
+         (in bowls)        (in bowl)         (in tray)
+
+
+EVENT FLOW EXAMPLES
+====================
+
+EXAMPLE 1: Tapping an Item in Tray
+------------------------------------
+
+User taps item (🍪)
+  ↓
+Item.jsx: onClick handler fires
+  ↓
+Calls: onTap(itemId)
+  ↓
+GameBoard.jsx: handleItemTap(itemId)
+  ↓
+Calls: gameState.pickUpItem(itemId)
+  ↓
+useGameState.js: pickUpItem() executes
+  ↓
+Updates: setHeldItem(itemId)
+  ↓
+React re-renders affected components
+  ↓
+Item now shows as "held" (bigger, bouncing)
+
+
+EXAMPLE 2: Placing Item in Bowl
+---------------------------------
+
+User taps bowl (while holding item)
+  ↓
+Bowl.jsx: onClick handler fires
+  ↓
+Calls: onTap(bowlId)
+  ↓
+GameBoard.jsx: handleBowlTap(bowlId)
+  ↓
+Checks: if (heldItem) exists
+  ↓
+Calls: gameState.placeItemInBowl(bowlId)
+  ↓
+useGameState.js: placeItemInBowl() executes
+  ↓
+Updates: item.bowlId = bowlId, heldItem = null
+  ↓
+useEffect triggers (items changed)
+  ↓
+Updates bowl.items array
+  ↓
+Checks: areAllItemsPlaced()?
+  ↓
+If yes: triggers checkAnswer()
+  ↓
+validation.js: validateEqualGroups()
+  ↓
+Returns: { isValid, feedback }
+  ↓
+If valid: setIsLevelComplete(true)
+  ↓
+App.jsx detects completion
+  ↓
+Shows SuccessScreen
+
+
+EXAMPLE 3: Level Progression
+------------------------------
+
+SuccessScreen auto-timer (2 sec) expires
+  ↓
+Calls: onContinue()
+  ↓
+App.jsx: handleContinue()
+  ↓
+Calls: gameState.goToNextLevel()
+  ↓
+useGameState.js: goToNextLevel() executes
+  ↓
+Calls: getNextLevel(currentLevel.id)
+  ↓
+levels.js: returns next level config
+  ↓
+Updates: setCurrentLevel(nextLevel)
+  ↓
+useEffect triggers (level changed)
+  ↓
+Calls: initializeLevel(nextLevel)
+  ↓
+Creates new items and bowls
+  ↓
+Resets validation state
+  ↓
+React re-renders GameBoard
+  ↓
+GameBoard loads new theme
+  ↓
+voicePrompt.promptLevel() speaks
+
+
+HOOK DEPENDENCIES
+==================
+
+useGameState
+  ├── Uses: useState (React)
+  ├── Uses: useEffect (React)
+  ├── Uses: useCallback (React)
+  ├── Imports: getLevel, getNextLevel, getTotalItems (from levels.js)
+  └── Imports: validateEqualGroups, areAllItemsPlaced (from validation.js)
+
+
+EXTERNAL DEPENDENCIES
+======================
+
+React Components
+  ├── App.jsx
+  │   ├── Uses: useState, useEffect
+  │   ├── Imports: All screen components
+  │   ├── Imports: useGameState hook
+  │   ├── Imports: getNextLevel (levels.js)
+  │   └── Imports: voicePrompt
+  │
+  ├── GameBoard.jsx
+  │   ├── Uses: useEffect, useRef
+  │   ├── Imports: Bowl, Item components
+  │   ├── Imports: getTheme (themes.js)
+  │   └── Imports: voicePrompt
+  │
+  ├── Bowl.jsx
+  │   ├── Imports: Item component
+  │   └── No hooks (pure component)
+  │
+  ├── Item.jsx
+  │   └── No dependencies (pure component)
+  │
+  ├── SuccessScreen.jsx
+  │   └── Uses: useEffect (for auto-continue)
+  │
+  ├── GrownupsGate.jsx
+  │   └── Uses: useState, useRef, useEffect
+  │
+  └── Settings.jsx
+      └── Uses: useState, useEffect
+
+
+UTILITY DEPENDENCIES
+=====================
+
+voicePrompt.js
+  └── Uses: Web Speech API (window.speechSynthesis)
+
+validation.js
+  └── No dependencies (pure functions)
+
+levels.js
+  └── No dependencies (data export)
+
+themes.js
+  └── No dependencies (data export)
+
+
+STATE MANAGEMENT PATTERN
+=========================
+
+This app uses "Lifting State Up" pattern:
+
+┌─────────────────────────────────────┐
+│         App.jsx (Top Level)         │
+│  - screen state                     │
+│  - modal states                     │
+└─────────────────────────────────────┘
+                  │
+                  ├── Delegates game state to:
+                  ↓
+┌─────────────────────────────────────┐
+│   useGameState Hook (Game Brain)    │
+│  - currentLevel                     │
+│  - items, bowls                     │
+│  - heldItem                         │
+│  - validationResult                 │
+│  - isLevelComplete                  │
+└─────────────────────────────────────┘
+                  │
+                  ├── Passed down to:
+                  ↓
+┌─────────────────────────────────────┐
+│   GameBoard (Presentation)          │
+│  - Receives state as props          │
+│  - Receives actions as props        │
+│  - No local game state              │
+└─────────────────────────────────────┘
+                  │
+                  ├── Passed down to:
+                  ↓
+┌─────────────────────────────────────┐
+│   Bowl & Item (Pure Components)     │
+│  - Receive only what they need      │
+│  - Call parent handlers             │
+│  - Completely controlled            │
+└─────────────────────────────────────┘
+
+
+PROP DRILLING EXAMPLE
+======================
+
+useGameState
+  ↓ (provides state + actions)
+GameBoard
+  ├─ currentLevel → passed to GameBoard
+  ├─ bowls → mapped to Bowl components
+  ├─ items → filtered to tray items, passed to Item components
+  ├─ heldItem → used to mark Item as held
+  ├─ validationResult → used to show feedback
+  ├─ onPickUpItem → passed as onTap to tray Items
+  ├─ onPlaceInBowl → passed as onTap to Bowls
+  └─ onRemoveFromBowl → passed as onTap to bowl Items
+
+
+RENDERING OPTIMIZATION
+=======================
+
+Current Strategy:
+  - React 18 automatic batching (efficient)
+  - Minimal state updates (only what changes)
+  - useCallback for stable function references
+
+Potential Improvements:
+  - React.memo() on Bowl and Item (prevent unnecessary re-renders)
+  - useMemo() for derived state (e.g., trayItems)
+  - Code splitting (lazy load screens)
+
+
+COMPONENT COMMUNICATION
+========================
+
+1. Parent → Child (Props)
+   App → GameBoard: Pass state and actions
+   GameBoard → Bowl: Pass bowl data and handlers
+   GameBoard → Item: Pass item data and handlers
+
+2. Child → Parent (Callbacks)
+   Item → GameBoard: Call onTap when clicked
+   GameBoard → useGameState: Call pickUpItem, placeItemInBowl
+   useGameState → App: isLevelComplete triggers screen change
+
+3. Sibling → Sibling (Via Parent)
+   Item (tray) → GameBoard → useGameState → Bowl
+   When item moves, state updates cause Bowl to re-render
+
+4. Global State (localStorage)
+   Settings ↔ localStorage
+   Progress ↔ localStorage
+   Read on mount, write on change
+
+
+LIFECYCLE FLOW
+===============
+
+App Mount:
+  1. App.jsx renders StartScreen
+  2. Loads settings from localStorage
+  3. Initializes voicePrompt with sound setting
+  4. Waits for user interaction
+
+Game Start:
+  1. User taps Play
+  2. App.jsx sets screen = 'playing'
+  3. useGameState(1) initializes
+  4. Loads level 1 from levels.js
+  5. Creates items and bowls
+  6. GameBoard renders
+  7. voicePrompt speaks level instruction
+
+During Play:
+  1. User interactions update state
+  2. React re-renders affected components
+  3. Auto-check triggers on item placement
+  4. Validation runs
+  5. Feedback shown if incorrect
+
+Level Complete:
+  1. Validation succeeds
+  2. isLevelComplete = true
+  3. App.jsx detects via useEffect
+  4. Shows SuccessScreen
+  5. Auto-timer (2 sec) triggers
+  6. Calls goToNextLevel()
+  7. Cycle repeats
+
+Game End:
+  1. No more levels
+  2. Shows SuccessScreen with isLastLevel=true
+  3. User taps Play Again
+  4. Resets to level 1
+  5. Returns to StartScreen
+
+
+ERROR BOUNDARIES
+=================
+
+Currently: None implemented (optional for production)
+
+Recommended additions:
+  - Wrap App in ErrorBoundary component
+  - Catch render errors
+  - Show friendly error screen
+  - Log to console (dev) or service (production)
+
+
+TESTING STRATEGY
+=================
+
+Unit Tests (could add):
+  - validation.js functions
+  - levels.js helper functions
+  - themes.js helper functions
+
+Integration Tests (could add):
+  - useGameState hook behavior
+  - Item placement flow
+  - Validation triggering
+  - Level progression
+
+E2E Tests (could add):
+  - Play through entire game
+  - Settings changes persist
+  - Voice prompts work
+  - Touch interactions work
+
+Manual Testing (essential):
+  - Test with real 3-year-olds
+  - Various devices (phones, tablets)
+  - Different browsers
+  - Edge cases (rapid tapping, etc.)
+
+
+ACCESSIBILITY NOTES
+====================
+
+Screen Readers:
+  - Items have aria-label
+  - Bowls have aria-label
+  - Buttons have accessible names
+
+Keyboard Navigation:
+  - Not primary interaction (designed for touch)
+  - Could add: Tab navigation, Enter to select
+
+Motor Accessibility:
+  - Large touch targets (60px+)
+  - No precise movements needed
+  - Tap-based (no drag required in Tier 1)
+
+Visual Accessibility:
+  - High contrast colors
+  - Large text
+  - Emoji + text labels
+
+Audio Accessibility:
+  - Voice prompts for instructions
+  - Can play with sound off (visual cues)
+
+
+PERFORMANCE METRICS
+====================
+
+Target Performance:
+  - First render: <1 second
+  - Interaction response: <100ms
+  - Animation frame rate: 60 FPS
+  - Memory usage: <50 MB
+
+Actual Performance (expected):
+  ✅ React 18 is very fast for this use case
+  ✅ Small component tree
+  ✅ Minimal state updates
+  ✅ CSS animations (GPU-accelerated)
+  ✅ No heavy computations
+
+
+---
+
+This map should help you understand how all the pieces fit together!
+
+Last Updated: December 2024

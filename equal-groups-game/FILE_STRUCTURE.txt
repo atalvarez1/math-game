@@ -1,0 +1,480 @@
+EQUAL GROUPS GAME - FILE STRUCTURE
+===================================
+
+equal-groups-game/
+│
+├── 📄 Documentation Files (Start Here!)
+│   ├── ARCHITECTURE.md          ⭐ Non-technical overview - READ THIS FIRST
+│   ├── QUICK_START.md           ⭐ How to run the game
+│   ├── README.md                Technical details and customization
+│   ├── FEATURES.md              What's implemented and what's planned
+│   └── FILE_STRUCTURE.txt       This file
+│
+├── 📦 Project Configuration
+│   ├── package.json             Dependencies and scripts
+│   ├── vite.config.js           Build tool settings
+│   ├── .gitignore              Git ignore rules
+│   └── index.html              HTML entry point
+│
+├── 📁 src/ (All Game Code)
+│   │
+│   ├── 🎨 components/ (UI Building Blocks)
+│   │   ├── App.jsx              🧠 Main controller (orchestrates everything)
+│   │   ├── StartScreen.jsx      🏁 Welcome screen with Play button
+│   │   ├── GameBoard.jsx        🎮 Main play area (bowls, items, prompts)
+│   │   ├── Bowl.jsx             🥣 Individual bowl component
+│   │   ├── Item.jsx             🍪 Individual item (cookie/car/fish)
+│   │   ├── SuccessScreen.jsx    🎉 Celebration when level complete
+│   │   ├── GrownupsGate.jsx     🔒 3-second hold protection
+│   │   └── Settings.jsx         ⚙️  Parent control panel
+│   │
+│   ├── 🎣 hooks/ (Reusable Game Logic)
+│   │   └── useGameState.js      State management (tracks everything)
+│   │
+│   ├── 🛠️ utils/ (Helper Tools)
+│   │   ├── voicePrompt.js       🔊 Text-to-speech functions
+│   │   └── validation.js        ✅ Answer checking logic
+│   │
+│   ├── 📊 data/ (Game Content)
+│   │   ├── levels.js            📋 Level definitions (6 levels)
+│   │   └── themes.js            🎨 Theme configs (3 themes)
+│   │
+│   ├── 🚀 Entry Points
+│   │   ├── main.jsx             App startup
+│   │   └── index.css            All styling (animations, responsive, etc.)
+│   │
+│   └── App.jsx                  (Duplicate - main component)
+│
+├── 📁 public/ (Static Assets)
+│   └── (Future: theme images, sounds)
+│
+├── 📁 node_modules/ (Generated - Do Not Edit)
+│   └── (Installed dependencies)
+│
+└── 📁 dist/ (Generated - Production Build)
+    └── (Created by: npm run build)
+
+
+KEY FILE DESCRIPTIONS
+======================
+
+🧠 CORE GAME LOGIC
+-------------------
+src/hooks/useGameState.js
+  - Manages all game state (items, bowls, held item, validation)
+  - Handles all game actions (pick up, place, remove, check answer)
+  - Auto-checks when all items placed
+  - Tracks level completion
+
+src/utils/validation.js
+  - Checks if bowls have correct number of items
+  - Returns feedback (which bowl, needs more/too many, how many)
+  - Used by auto-check system
+
+src/data/levels.js
+  - Defines 6 levels with progressive difficulty
+  - Each level: numBowls, itemsPerBowl, theme, assistMode
+  - Helper functions: getLevel, getNextLevel, getTotalItems
+
+src/data/themes.js
+  - 3 themes: Snacks, Cars, Animals
+  - Each theme: item emoji, bowl emoji, colors, background
+  - Helper functions: getTheme, getThemeNames
+
+
+🎨 UI COMPONENTS
+-----------------
+src/components/App.jsx
+  - Main orchestrator - decides which screen to show
+  - Manages screen transitions (start → playing → success → end)
+  - Handles settings and grown-ups gate
+  - Loads/saves settings from localStorage
+
+src/components/GameBoard.jsx
+  - Main play area component
+  - Displays bowls, items in tray, instructions
+  - Handles tap interactions (item → bowl)
+  - Triggers voice prompts
+  - Shows feedback messages
+  - Highlights problem bowls
+
+src/components/Bowl.jsx
+  - Single bowl component
+  - Shows items inside
+  - Displays count badge
+  - Can highlight when needs attention
+  - Shows visual slots in assist mode
+  - Handles taps (to place items or as container)
+
+src/components/Item.jsx
+  - Single item component (cookie, car, fish)
+  - Three states: in tray, being held, in bowl
+  - Different sizes based on location
+  - Handles taps (to pick up or remove)
+
+src/components/StartScreen.jsx
+  - Welcome screen
+  - Big Play button
+  - Grown-ups button (bottom-right)
+
+src/components/SuccessScreen.jsx
+  - Celebration screen with confetti animation
+  - Auto-advances after 2 seconds (or manual for last level)
+  - Different message if last level
+
+src/components/GrownupsGate.jsx
+  - Requires holding button for 3 seconds
+  - Visual progress bar
+  - Prevents accidental child access
+
+src/components/Settings.jsx
+  - Parent control panel
+  - Sound on/off
+  - Difficulty range sliders
+  - Reset progress button
+  - Save/cancel buttons
+
+
+🔊 AUDIO & FEEDBACK
+--------------------
+src/utils/voicePrompt.js
+  - Web Speech API wrapper
+  - Child-friendly voice settings (slower, higher pitch)
+  - Specific prompts:
+    - Level start: "Put 2 in each bowl!"
+    - Success: Random celebration messages
+    - Needs more: "This bowl needs one more"
+    - Too many: "This bowl has too many"
+    - Welcome/All done messages
+  - Enable/disable toggle
+  - Repeat functionality
+
+
+🎨 STYLING
+-----------
+src/index.css
+  - All visual styles
+  - Mobile-first responsive design
+  - Animations: fadeIn, bounce, pulse, fall (confetti)
+  - Large touch targets for children
+  - Accessibility features
+  - Reduced motion support
+  - High contrast support
+
+
+⚙️ CONFIGURATION
+-----------------
+package.json
+  - Project metadata
+  - Dependencies: react, react-dom
+  - Dev dependencies: vite, @vitejs/plugin-react
+  - Scripts:
+    - npm run dev → Start development server
+    - npm run build → Create production build
+    - npm run preview → Preview production build
+
+vite.config.js
+  - Build tool configuration
+  - Port: 3000
+  - Auto-open browser
+  - React plugin enabled
+
+index.html
+  - HTML shell
+  - Viewport settings (mobile-optimized)
+  - No-zoom, no-select for children
+  - Loads React app via main.jsx
+
+
+WORKFLOW DIAGRAMS
+==================
+
+HOW A GAME SESSION FLOWS:
+--------------------------
+1. User opens index.html
+2. Browser loads Vite → React
+3. main.jsx starts → renders App.jsx
+4. App.jsx shows StartScreen
+5. User taps Play
+6. App.jsx loads level 1 from levels.js
+7. App.jsx shows GameBoard with useGameState hook
+8. GameBoard displays bowls + items from theme
+9. GameBoard speaks prompt via voicePrompt.js
+10. User taps item → useGameState.pickUpItem()
+11. User taps bowl → useGameState.placeItemInBowl()
+12. Repeat until all items placed
+13. useGameState auto-triggers validation.js
+14. If correct: App.jsx shows SuccessScreen
+15. After 2 sec: App.jsx loads next level
+16. Repeat until level 6 complete
+17. App.jsx shows SuccessScreen (isLastLevel=true)
+18. User taps Play Again → restart from level 1
+
+
+HOW TAP INTERACTION WORKS:
+----------------------------
+1. User taps item in tray
+   ↓
+2. Item.jsx onClick handler fires
+   ↓
+3. Calls GameBoard's handleItemTap
+   ↓
+4. GameBoard calls gameState.pickUpItem(itemId)
+   ↓
+5. useGameState sets heldItem = itemId
+   ↓
+6. Item re-renders with isHeld=true (bigger, bouncing)
+   ↓
+7. User taps bowl
+   ↓
+8. Bowl.jsx onClick handler fires
+   ↓
+9. Calls GameBoard's handleBowlTap
+   ↓
+10. GameBoard calls gameState.placeItemInBowl(bowlId)
+    ↓
+11. useGameState updates item's bowlId
+    ↓
+12. useGameState sets heldItem = null
+    ↓
+13. Components re-render (item now in bowl)
+
+
+HOW VALIDATION WORKS:
+-----------------------
+1. User places last item
+   ↓
+2. useGameState detects all items placed
+   ↓
+3. useGameState.checkAnswer() called
+   ↓
+4. validation.validateEqualGroups(bowls, targetCount)
+   ↓
+5. Validation checks each bowl's count
+   ↓
+6. Returns { isValid, feedback }
+   ↓
+7. If valid:
+   - voicePrompt.promptSuccess()
+   - Show SuccessScreen
+   ↓
+8. If invalid:
+   - Identify first problem bowl
+   - voicePrompt.promptNeedMore() or promptTooMany()
+   - Highlight problem bowl
+   - User can try again
+
+
+DATA FLOW:
+-----------
+localStorage (browser)
+  ↓
+Settings (saved settings)
+  ↓
+App.jsx (loads settings)
+  ↓
+voicePrompt.setEnabled(soundOn)
+
+localStorage (browser)
+  ↓
+Progress (current level)
+  ↓
+App.jsx (loads progress)
+  ↓
+useGameState(levelId)
+
+levels.js
+  ↓
+useGameState (loads level config)
+  ↓
+GameBoard (receives level, bowls, items)
+  ↓
+Bowl components (render bowls)
+Item components (render items)
+
+themes.js
+  ↓
+GameBoard (loads theme by name)
+  ↓
+Item (uses theme.item.emoji)
+Bowl (uses theme.bowl.emoji)
+
+
+CUSTOMIZATION GUIDE
+====================
+
+To Change:              Edit This File:
+-----------             ---------------
+Level difficulty        src/data/levels.js
+Theme visuals          src/data/themes.js
+Voice messages         src/utils/voicePrompt.js
+Colors/animations      src/index.css
+Bowl appearance        src/components/Bowl.jsx (inline styles)
+Item appearance        src/components/Item.jsx (inline styles)
+Feedback messages      src/components/GameBoard.jsx
+Success celebration    src/components/SuccessScreen.jsx
+Settings options       src/components/Settings.jsx
+Validation rules       src/utils/validation.js
+
+
+COMMON TASKS
+=============
+
+Add a new level:
+  → Edit src/data/levels.js
+  → Add object with: id, numBowls, itemsPerBowl, theme
+
+Add a new theme:
+  → Edit src/data/themes.js
+  → Add object with: name, item, bowl, background, accentColor
+
+Change difficulty:
+  → Edit src/data/levels.js
+  → Change numBowls (2-5) or itemsPerBowl (1-4)
+
+Disable sound by default:
+  → Edit src/utils/voicePrompt.js
+  → Change: this.enabled = false;
+
+Change auto-check to manual:
+  → Edit src/hooks/useGameState.js
+  → Comment out useEffect that calls checkAnswer()
+  → Add manual button in GameBoard.jsx
+
+Add hint system (Tier 2):
+  → Create src/utils/hints.js
+  → Add hint state to useGameState.js
+  → Add hint UI to GameBoard.jsx
+  → Track attempts, time since last action
+
+
+FILE SIZE ESTIMATE
+===================
+
+Component Files:       ~15 KB total
+  - App.jsx:           ~3 KB
+  - GameBoard.jsx:     ~4 KB
+  - Bowl.jsx:          ~3 KB
+  - Other components:  ~5 KB
+
+Logic Files:           ~8 KB total
+  - useGameState.js:   ~4 KB
+  - validation.js:     ~2 KB
+  - voicePrompt.js:    ~2 KB
+
+Data Files:            ~3 KB total
+  - levels.js:         ~1 KB
+  - themes.js:         ~2 KB
+
+Styling:               ~5 KB
+  - index.css:         ~5 KB
+
+Config:                ~2 KB
+  - package.json:      ~1 KB
+  - vite.config.js:    ~0.5 KB
+  - index.html:        ~0.5 KB
+
+Documentation:         ~50 KB total
+  - All .md files
+
+Total Source Code:     ~33 KB
+Total with Docs:       ~83 KB
+Built (minified):      ~40 KB estimated
+
+Dependencies (node_modules): ~150 MB
+  - React + ReactDOM:  ~130 KB (minified)
+  - Vite (dev only):   Most of the size
+
+
+BROWSER COMPATIBILITY
+======================
+
+Required Features:
+  ✅ ES6 (arrow functions, const/let, template literals)
+  ✅ React 18 (hooks, concurrent features)
+  ✅ Web Speech API (for voice prompts)
+  ✅ localStorage (for saving progress/settings)
+  ✅ CSS Animations
+  ✅ Flexbox
+  ✅ Touch events
+
+Supported Browsers:
+  ✅ Chrome 90+
+  ✅ Safari 14+ (iOS Safari too)
+  ✅ Firefox 88+
+  ✅ Edge 90+
+
+Not Supported:
+  ❌ Internet Explorer (any version)
+  ❌ Very old mobile browsers
+
+
+PERFORMANCE NOTES
+==================
+
+Optimization Strategies Used:
+  ✅ Component memoization (React.memo - can add)
+  ✅ Event handler memoization (useCallback)
+  ✅ State updates batched automatically (React 18)
+  ✅ Minimal re-renders (targeted state updates)
+  ✅ CSS animations (GPU-accelerated)
+  ✅ No heavy libraries (just React)
+  ✅ Emoji instead of images (smaller, no HTTP requests)
+
+Expected Performance:
+  - Load time: <2 seconds on 4G
+  - Frame rate: 60 FPS on modern devices
+  - Memory: <50 MB
+  - Battery: Minimal impact (CSS animations efficient)
+
+Future Optimizations (if needed):
+  - Code splitting (lazy load screens)
+  - Service worker (cache assets)
+  - Image optimization (if replacing emoji)
+  - Web Workers (for analytics - Tier 3)
+
+
+TESTING CHECKLIST
+==================
+
+Manual Testing (do this!):
+  ☐ Play through all 6 levels
+  ☐ Test tap on items in tray
+  ☐ Test tap on items in bowls (undo)
+  ☐ Test tap on bowls to place items
+  ☐ Verify correct answer triggers success
+  ☐ Verify incorrect answer shows feedback
+  ☐ Test voice prompts (all messages)
+  ☐ Test mute/unmute in settings
+  ☐ Test difficulty range settings
+  ☐ Test reset progress
+  ☐ Test grown-ups gate (3-second hold)
+  ☐ Test on phone (iOS)
+  ☐ Test on phone (Android)
+  ☐ Test on tablet
+  ☐ Test on desktop
+  ☐ Test in portrait orientation
+  ☐ Test in landscape orientation
+  ☐ Test with sound off
+  ☐ Test with large font size (accessibility)
+
+Edge Cases:
+  ☐ What if user taps very fast?
+  ☐ What if user holds item and refreshes page?
+  ☐ What if localStorage is full?
+  ☐ What if voice API not available?
+  ☐ What if user completes all levels?
+
+With Real 3-Year-Olds:
+  ☐ Can they tap items successfully?
+  ☐ Do they understand the feedback?
+  ☐ Is the voice clear enough?
+  ☐ Are items too small/large?
+  ☐ Do they stay engaged?
+  ☐ Do they learn equal groups?
+
+
+---
+
+Last Updated: December 2024
+Version: 1.0 (Tier 1 MVP)

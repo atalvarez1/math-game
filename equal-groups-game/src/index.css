@@ -1,0 +1,261 @@
+/* Global Styles for Equal Groups Game */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation; /* Prevent double-tap zoom */
+  user-select: none; /* Prevent text selection */
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Disable text selection for better touch experience */
+.item,
+.bowl {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* Button reset for better mobile experience */
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 20px rgba(255, 152, 0, 0.5);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(255, 152, 0, 0.8);
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(100vh) rotate(360deg);
+  }
+}
+
+/* Bowl assist mode slots */
+.bowl-slots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+}
+
+.bowl-slots .slot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #999;
+}
+
+.bowl-slots .slot.filled {
+  background-color: #4CAF50;
+  border-color: #4CAF50;
+}
+
+.bowl-slots .slot.empty {
+  background-color: transparent;
+  border-color: #ccc;
+}
+
+/* Item states */
+.item {
+  position: relative;
+  animation: fadeIn 0.3s ease;
+}
+
+.item.held {
+  animation: bounce 0.5s ease infinite;
+  z-index: 100;
+}
+
+.item.in-bowl {
+  animation: fadeIn 0.2s ease;
+}
+
+/* Bowl states */
+.bowl {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.bowl.highlight {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.bowl.correct {
+  border-color: #4CAF50 !important;
+}
+
+/* Success screen confetti */
+@keyframes confetti-fall {
+  to {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .bowl {
+    min-width: 100px;
+    min-height: 100px;
+    padding: 0.75rem;
+  }
+
+  .bowls-area {
+    gap: 0.5rem;
+  }
+
+  .item {
+    font-size: 2.5rem !important;
+  }
+
+  .item.in-bowl {
+    font-size: 1.5rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .bowl {
+    min-width: 80px;
+    min-height: 80px;
+    padding: 0.5rem;
+  }
+
+  .item {
+    font-size: 2rem !important;
+  }
+
+  .item.in-bowl {
+    font-size: 1.2rem !important;
+  }
+}
+
+/* Large touch targets for accessibility */
+@media (hover: none) and (pointer: coarse) {
+  /* Touch device - make targets larger */
+  .item {
+    font-size: 3.5rem !important;
+    padding: 0.5rem;
+  }
+
+  .bowl {
+    min-width: 140px;
+    min-height: 140px;
+  }
+
+  button {
+    min-height: 60px;
+    min-width: 60px;
+  }
+}
+
+/* Prevent overscroll bounce on iOS */
+body {
+  overscroll-behavior: none;
+  position: fixed;
+  width: 100%;
+  height: 100vh;
+}
+
+#root {
+  overflow-y: auto;
+  height: 100vh;
+}
+
+/* Dark mode support (optional) */
+@media (prefers-color-scheme: dark) {
+  /* Keep light theme for young children - better visibility */
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .bowl {
+    border-width: 6px !important;
+  }
+
+  button {
+    border: 3px solid currentColor;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print styles (for certificates, etc. - future feature) */
+@media print {
+  .start-screen,
+  .game-board {
+    display: none;
+  }
+}
+
+/* Focus styles for keyboard navigation (accessibility) */
+button:focus-visible,
+.bowl:focus-visible,
+.item:focus-visible {
+  outline: 4px solid #2196F3;
+  outline-offset: 4px;
+}
+
+/* Loading state */
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-size: 2rem;
+  color: #666;
+}
